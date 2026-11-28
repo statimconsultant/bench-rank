@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { RankEmblem } from '../components/RankEmblem'
-import { Disclaimer, Stars, ThresholdNote, cx } from '../components/ui'
+import { Stars, ThresholdNote, cx } from '../components/ui'
 import { EPSILON } from '../domain/rank'
 import { CHALLENGER_INDEX, RANKS, STAR_STEP_KG, type Rank } from '../domain/ranks'
 import { computeStats } from '../domain/records'
@@ -83,7 +83,6 @@ export function Ranks({ data }: { data: AppData }) {
           )
         })}
       </ol>
-      <Disclaimer />
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { MysteryEmblem } from '../components/MysteryEmblem'
 import { RankEmblem } from '../components/RankEmblem'
 import { ShareDialog } from '../components/ShareDialog'
-import { Button, Disclaimer, Panel, ProgressBar, Stars, StorageNote } from '../components/ui'
+import { Button, Panel, ProgressBar, Stars, StorageNote } from '../components/ui'
 import { formatDate } from '../domain/date'
 import { progressOf, reaches, rankOf } from '../domain/rank'
 import { RANKS } from '../domain/ranks'
@@ -37,7 +37,6 @@ export function Home({ data, onRecord }: { data: AppData; onRecord: () => void }
           <p className="mt-1 text-sm text-slate-400">MAX重量を登録するとランクが表示されます。</p>
           <Button variant="primary" className="mt-4 w-full" onClick={onRecord}>記録する</Button>
         </Panel>
-        <Disclaimer />
       </div>
     )
   }
@@ -130,7 +129,6 @@ export function Home({ data, onRecord }: { data: AppData; onRecord: () => void }
           <StorageNote />
           <a href="#settings" className="mt-2 inline-block py-1 text-xs font-bold text-amber-200 underline">バックアップする</a>
         </Panel>
-        <Disclaimer />
       </div>
 
       {sharing && (

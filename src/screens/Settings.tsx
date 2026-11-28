@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ExportButtons, ImportButton } from '../components/Backup'
 import { ConfirmDialog } from '../components/Modal'
-import { Button, Disclaimer, Panel, StorageNote, ThresholdNote, UnitToggle, cx } from '../components/ui'
+import { Button, Panel, StorageNote, ThresholdNote, UnitToggle, cx } from '../components/ui'
 import { WeightForm } from '../components/WeightForm'
 import { parsePositiveNumber } from '../domain/input'
 import { computeStats } from '../domain/records'
@@ -160,7 +160,6 @@ export function Settings({ data, onAddRecord, onSettings, onImport, onDeleteAll,
           <Panel title="このアプリについて">
             <div className="space-y-2">
               <ThresholdNote />
-              <Disclaimer />
             </div>
           </Panel>
         </div>

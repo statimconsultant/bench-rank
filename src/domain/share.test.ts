@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { starsLabel } from './rank'
 import { addRecord, certificationOf, computeStats } from './records'
 import { rankIndexOf } from './rank'
-import { SHARE_FOOTER, shareCardOf } from './share'
+import { shareCardOf } from './share'
 import { toKg } from './units'
 
 describe('ランク認定の内容', () => {
@@ -45,9 +45,5 @@ describe('シェア用画像に載せる内容', () => {
     expect(Object.keys(card).sort()).toEqual(['fileName', 'rank', 'starsText', 'weight'])
     expect(JSON.stringify(card)).not.toMatch(/68\.4|99\.5/)
     expect(card.starsText).toBe('★★★')
-  })
-
-  it('非公式の表記がある', () => {
-    expect(SHARE_FOOTER.join('')).toContain('非公式アプリ')
   })
 })

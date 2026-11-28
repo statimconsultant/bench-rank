@@ -15,9 +15,9 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: './',
-        name: 'BENCH RANK - ベンチプレス ランクシステム(非公式)',
+        name: 'BENCH RANK - ベンチプレス ランクシステム',
         short_name: 'BENCH RANK',
-        description: 'ベンチプレスのMAX重量をランク化する非公式アプリ',
+        description: 'ベンチプレスのMAX重量をランク化するアプリ',
         lang: 'ja',
         start_url: './',
         scope: './',

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ImportButton } from '../components/Backup'
 import { MysteryEmblem } from '../components/MysteryEmblem'
-import { Disclaimer, Panel, StorageNote, ThresholdNote, UnitToggle } from '../components/ui'
+import { Panel, StorageNote, ThresholdNote, UnitToggle } from '../components/ui'
 import { WeightForm } from '../components/WeightForm'
 import { addRecord } from '../domain/records'
 import { emptyData, type AppData } from '../domain/storage'
@@ -43,7 +43,6 @@ export function Onboarding({ onStart, onImport }: { onStart: (data: AppData) => 
       <div className="space-y-3">
         <StorageNote />
         <ThresholdNote />
-        <Disclaimer />
       </div>
     </main>
   )

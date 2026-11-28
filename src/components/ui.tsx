@@ -102,12 +102,6 @@ export const ThresholdNote = () => (
   </p>
 )
 
-export const Disclaimer = () => (
-  <p className="note">
-    本アプリは非公式のファン作品です。Riot Games, Inc. とは一切関係がなく、承認・支援も受けていません。League of Legends は Riot Games, Inc. の商標です。ロゴや画像などの公式素材は使用していません。
-  </p>
-)
-
 /** 保存場所の一文は常に表示し、バックアップと移行方法は開いて読む */
 export const StorageNote = () => (
   <div>

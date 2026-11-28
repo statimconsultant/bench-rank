@@ -83,7 +83,7 @@ describe('初回画面', () => {
     expect(input.placeholder).toBe('重量を入力')
   })
 
-  it('保存場所の一文は常に出し、詳しい説明は閉じた状態で用意する。注記と非公式表記は残る', async () => {
+  it('保存場所の一文は常に出し、詳しい説明は閉じた状態で用意する。基準の注記は残る', async () => {
     await renderApp()
     const sentence = screen.getByText('記録はこの端末内に保存されます。')
     expect(sentence.closest('details')).toBeNull()
@@ -93,7 +93,7 @@ describe('初回画面', () => {
     expect(details.textContent).toContain('バックアップ(エクスポート)')
     expect(details.textContent).toContain('インポート')
     expect(screen.getByText(/独自のゲーム化基準/).closest('details')).toBeNull()
-    expect(screen.getByText(/非公式のファン作品/).closest('details')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/Riot|League of Legends|非公式/)
   })
 
   it('入力が不正なら認定は始まらない', async () => {

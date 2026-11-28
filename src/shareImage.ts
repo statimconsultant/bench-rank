@@ -1,5 +1,5 @@
 /** シェア用画像を端末内のCanvasで作る(外部への送信はしないので、オフラインでも作れる) */
-import { SHARE_FOOTER, SHARE_TITLE, type ShareCard } from './domain/share'
+import { SHARE_TITLE, type ShareCard } from './domain/share'
 
 export const SHARE_WIDTH = 1080
 export const SHARE_HEIGHT = 1350
@@ -57,29 +57,26 @@ export async function renderShareImage(card: ShareCard, emblem: SVGSVGElement): 
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = '#fdf0c4'
-  fitText(ctx, SHARE_TITLE, 140, 60, (s) => `700 ${s}px ${SERIF}`)
+  fitText(ctx, SHARE_TITLE, 152, 60, (s) => `700 ${s}px ${SERIF}`)
 
   // 重量を隠すときは紋章を下げて、中央に寄せる
   const emblemSize = 720
   const offset = card.weight ? 0 : 70
-  ctx.drawImage(image, center - emblemSize / 2, 160 + offset, emblemSize, emblemSize)
+  ctx.drawImage(image, center - emblemSize / 2, 190 + offset, emblemSize, emblemSize)
 
   ctx.shadowColor = '#000'
   ctx.shadowBlur = 18
   ctx.fillStyle = colors.light
-  fitText(ctx, card.rank.name.toUpperCase(), 962 + offset, 108, (s) => `700 ${s}px ${SERIF}`)
+  fitText(ctx, card.rank.name.toUpperCase(), 1000 + offset, 108, (s) => `700 ${s}px ${SERIF}`)
   if (card.starsText) {
     ctx.fillStyle = '#ffd966'
-    fitText(ctx, card.starsText, 1036 + offset, 60, (s) => `700 ${s}px ${SANS}`)
+    fitText(ctx, card.starsText, 1078 + offset, 60, (s) => `700 ${s}px ${SANS}`)
   }
   if (card.weight) {
     ctx.fillStyle = '#ffffff'
-    fitText(ctx, `${card.weight.value} ${card.weight.unit}`, 1170, 120, (s) => `900 ${s}px ${SANS}`)
+    fitText(ctx, `${card.weight.value} ${card.weight.unit}`, 1232, 120, (s) => `900 ${s}px ${SANS}`)
   }
   ctx.shadowBlur = 0
-
-  ctx.fillStyle = '#c3cde0'
-  fitText(ctx, SHARE_FOOTER.join(' ・ '), 1264, 32, (s) => `400 ${s}px ${SANS}`, 920)
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('画像を作成できませんでした'))), 'image/png'),

@@ -22,7 +22,6 @@ export interface ShareCard {
 }
 
 export const SHARE_TITLE = 'BENCH RANK'
-export const SHARE_FOOTER = ['非公式アプリ', 'Riot Games, Inc. とは関係ありません'] as const
 
 export function shareCardOf(source: ShareSource, unit: Unit, showWeight: boolean): ShareCard {
   const rank = RANKS[source.rankIndex]

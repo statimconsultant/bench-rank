@@ -74,7 +74,7 @@ export function historyRows(records: readonly LiftRecord[]): HistoryRow[] {
   }))
 }
 
-export const nextSeq = (records: readonly LiftRecord[]): number =>
+export const nextSeq = (records: readonly { seq: number }[]): number =>
   records.reduce((max, r) => Math.max(max, r.seq), 0) + 1
 
 export const createId = (): string =>

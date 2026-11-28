@@ -1,10 +1,12 @@
 import { isValidDateString, todayString } from './date'
 import type { LiftRecord } from './records'
 import type { Unit } from './units'
+import { MAX_ENTRIES, MAX_REPS, MAX_SETS, isValidCount, type SetEntry, type Workout } from './workouts'
 
 export const STORAGE_KEY = 'bench-press-rank:data'
 export const APP_ID = 'bench-press-rank'
-export const DATA_VERSION = 1
+/** 1: MAX記録と設定 / 2: 練習記録(workouts)を追加 */
+export const DATA_VERSION = 2
 const MAX_RECORDS = 100_000
 
 export interface Settings {
@@ -18,6 +20,8 @@ export interface Settings {
 export interface AppData {
   version: typeof DATA_VERSION
   records: LiftRecord[]
+  /** 練習記録。ランクの計算には使わない */
+  workouts: Workout[]
   settings: Settings
 }
 
@@ -28,6 +32,7 @@ export const defaultSettings = (): Settings => ({
 export const emptyData = (unit: Unit = 'kg'): AppData => ({
   version: DATA_VERSION,
   records: [],
+  workouts: [],
   settings: { ...defaultSettings(), unit },
 })
 
@@ -38,6 +43,41 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 const isPositive = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0
 
+/** 不正があれば理由(文字列)を返す */
+function parseWorkouts(raw: unknown, today: string): Workout[] | string {
+  if (!Array.isArray(raw)) return '練習記録の一覧がありません。'
+  if (raw.length > MAX_RECORDS) return '練習記録の件数が多すぎます。'
+  const workouts: Workout[] = []
+  const ids = new Set<string>()
+  const seqs = new Set<number>()
+  for (let i = 0; i < raw.length; i++) {
+    const w: unknown = raw[i]
+    const at = `${i + 1}件目の練習記録`
+    if (!isObject(w)) return `${at}の形式が不正です。`
+    const { id, date, seq } = w
+    if (typeof id !== 'string' || id === '' || ids.has(id)) return `${at}のIDが不正か重複しています。`
+    if (typeof date !== 'string' || !isValidDateString(date)) return `${at}の日付が不正です。`
+    if (date > today) return `${at}の日付が未来になっています。`
+    if (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 0 || seqs.has(seq)) {
+      return `${at}の登録順が不正か重複しています。`
+    }
+    if (!Array.isArray(w.entries) || w.entries.length < 1 || w.entries.length > MAX_ENTRIES) {
+      return `${at}の内容が不正です。`
+    }
+    const entries: SetEntry[] = []
+    for (const e of w.entries as unknown[]) {
+      if (!isObject(e) || !isPositive(e.weightKg) || !isValidCount(e.reps, MAX_REPS) || !isValidCount(e.sets, MAX_SETS)) {
+        return `${at}の重量・回数・セット数が不正です。`
+      }
+      entries.push({ weightKg: e.weightKg, reps: e.reps, sets: e.sets })
+    }
+    ids.add(id)
+    seqs.add(seq)
+    workouts.push({ id, date, seq, entries })
+  }
+  return workouts
+}
+
 /** 1件でも不正があれば全体を拒否する(部分的な取り込みはしない) */
 export function parseData(json: string, today: string = todayString()): ParseDataResult {
   let raw: unknown
@@ -47,7 +87,8 @@ export function parseData(json: string, today: string = todayString()): ParseDat
     return fail('JSONとして読み込めません。')
   }
   if (!isObject(raw) || raw.app !== APP_ID) return fail('このアプリのバックアップファイルではありません。')
-  if (raw.version !== DATA_VERSION) return fail(`対応していないデータのバージョンです(${String(raw.version)})。`)
+  // 版1(練習記録がない頃)の保存データとバックアップもそのまま読み込む
+  if (raw.version !== 1 && raw.version !== DATA_VERSION) return fail(`対応していないデータのバージョンです(${String(raw.version)})。`)
   if (!Array.isArray(raw.records)) return fail('記録の一覧がありません。')
   if (raw.records.length > MAX_RECORDS) return fail('記録の件数が多すぎます。')
 
@@ -71,6 +112,13 @@ export function parseData(json: string, today: string = todayString()): ParseDat
     records.push({ id, date, weightKg, seq })
   }
 
+  let workouts: Workout[] = []
+  if (raw.version !== 1) {
+    const result = parseWorkouts(raw.workouts, today)
+    if (typeof result === 'string') return fail(result)
+    workouts = result
+  }
+
   const s = raw.settings
   if (!isObject(s)) return fail('設定がありません。')
   if (s.unit !== 'kg' && s.unit !== 'lb') return fail('記録単位の設定が不正です。')
@@ -83,6 +131,7 @@ export function parseData(json: string, today: string = todayString()): ParseDat
     data: {
       version: DATA_VERSION,
       records,
+      workouts,
       settings: { unit: s.unit, goalKg: s.goalKg, bodyWeightKg: s.bodyWeightKg, sound: s.sound },
     },
   }

@@ -49,12 +49,15 @@ export function ExportButtons({ data, onMessage }: { data: AppData; onMessage: (
 
 interface ImportProps {
   label: string
-  /** 置き換えられる現在の記録件数 */
-  currentCount: number
+  /** 置き換えられる現在のデータ。まだ何もなければ省略 */
+  current?: AppData
   onImport: (data: AppData) => void
 }
 
-export function ImportButton({ label, currentCount, onImport }: ImportProps) {
+const countText = (data?: AppData) =>
+  `MAX記録${data?.records.length ?? 0}件・練習記録${data?.workouts.length ?? 0}件と設定`
+
+export function ImportButton({ label, current, onImport }: ImportProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState<AppData | null>(null)
@@ -94,7 +97,7 @@ export function ImportButton({ label, currentCount, onImport }: ImportProps) {
           title="データの置き換え"
           message={
             <>
-              <p>現在のデータ(記録{currentCount}件と設定)を、バックアップの内容(記録{pending.records.length}件と設定)で<strong className="text-rose-300">置き換えます</strong>。</p>
+              <p>現在のデータ({countText(current)})を、バックアップの内容({countText(pending)})で<strong className="text-rose-300">置き換えます</strong>。</p>
               <p className="mt-2 text-slate-400">この操作は元に戻せません。</p>
             </>
           }

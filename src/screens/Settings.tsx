@@ -139,7 +139,7 @@ export function Settings({ data, onAddRecord, onSettings, onImport, onDeleteAll,
             <div className="space-y-3">
               <BackupNote />
               <ExportButtons data={data} onMessage={onMessage} />
-              <ImportButton label="インポート(ファイルから復元)" currentCount={data.records.length} onImport={onImport} />
+              <ImportButton label="インポート(ファイルから復元)" current={data} onImport={onImport} />
               <MigrationNote />
             </div>
           </Panel>
@@ -168,7 +168,7 @@ export function Settings({ data, onAddRecord, onSettings, onImport, onDeleteAll,
       {confirmingDelete && (
         <ConfirmDialog
           title="全データの削除"
-          message={<>記録{data.records.length}件と設定をすべて削除します。<strong className="text-rose-300">元に戻せません。</strong>必要な場合は先にエクスポートしてください。</>}
+          message={<>MAX記録{data.records.length}件・練習記録{data.workouts.length}件と設定をすべて削除します。<strong className="text-rose-300">元に戻せません。</strong>必要な場合は先にエクスポートしてください。</>}
           confirmLabel="すべて削除"
           danger
           onCancel={() => setConfirmingDelete(false)}

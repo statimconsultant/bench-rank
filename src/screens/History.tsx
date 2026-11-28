@@ -1,24 +1,30 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { ConfirmDialog, Modal } from '../components/Modal'
 import { RankEmblem } from '../components/RankEmblem'
-import { Button, Panel, Stars, cx } from '../components/ui'
+import { Button, KindToggle, Panel, Stars, cx, type RecordKind } from '../components/ui'
 import { WeightForm } from '../components/WeightForm'
 import { formatDate } from '../domain/date'
 import { RANKS } from '../domain/ranks'
 import { historyRows, type LiftRecord } from '../domain/records'
 import type { AppData } from '../domain/storage'
 import { formatDelta, formatWeight } from '../domain/units'
+import type { SetEntry } from '../domain/workouts'
+import { WorkoutHistory } from './WorkoutHistory'
 
 const WeightChart = lazy(() => import('./WeightChart'))
 
 interface Props {
   data: AppData
+  view: RecordKind
+  onViewChange: (view: RecordKind) => void
+  onUpdateWorkout: (id: string, value: { date: string; entries: SetEntry[] }) => void
+  onDeleteWorkout: (id: string) => void
   onRecord: () => void
   onUpdate: (id: string, value: { date: string; weightKg: number }) => void
   onDelete: (id: string) => void
 }
 
-export function History({ data, onRecord, onUpdate, onDelete }: Props) {
+export function History({ data, view, onViewChange, onUpdateWorkout, onDeleteWorkout, onRecord, onUpdate, onDelete }: Props) {
   const { unit, goalKg, sound } = data.settings
   const rows = useMemo(() => historyRows(data.records), [data.records])
   const [editing, setEditing] = useState<LiftRecord | null>(null)
@@ -27,7 +33,12 @@ export function History({ data, onRecord, onUpdate, onDelete }: Props) {
   return (
     <div className="space-y-4">
       <h1 className="screen-title">記録履歴</h1>
-      {rows.length === 0 ? (
+      <div className="max-w-md">
+        <KindToggle value={view} onChange={onViewChange} />
+      </div>
+      {view === 'workout' ? (
+        <WorkoutHistory data={data} onRecord={onRecord} onUpdate={onUpdateWorkout} onDelete={onDeleteWorkout} />
+      ) : rows.length === 0 ? (
         <Panel className="text-center">
           <p className="text-slate-300">まだ記録がありません。</p>
           <Button variant="primary" className="mt-4" onClick={onRecord}>記録する</Button>

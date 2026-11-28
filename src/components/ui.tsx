@@ -57,6 +57,27 @@ export function Stars({ count, className }: { count: number; className?: string 
   )
 }
 
+export type RecordKind = 'max' | 'workout'
+
+/** MAX記録と練習記録の切り替え */
+export function KindToggle({ value, onChange }: { value: RecordKind; onChange: (v: RecordKind) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-600/60 p-1" role="group" aria-label="記録の種類">
+      {([['max', 'MAX記録'], ['workout', '練習記録']] as const).map(([kind, label]) => (
+        <button
+          key={kind}
+          type="button"
+          aria-pressed={value === kind}
+          onClick={() => onChange(kind)}
+          className={cx('min-h-11 cursor-pointer rounded-lg text-sm font-bold', value === kind ? 'bg-amber-300 text-slate-950' : 'text-slate-300')}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function UnitToggle({ unit, onChange }: { unit: Unit; onChange: (u: Unit) => void }) {
   return (
     <div className="inline-flex rounded-lg border border-slate-600/60 p-1" role="group" aria-label="記録単位">

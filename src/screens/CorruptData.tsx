@@ -18,7 +18,7 @@ export function CorruptData({ raw, reason, onImport, onReset }: {
       <Panel>
         <div className="grid gap-3">
           <Button variant="primary" onClick={() => downloadText('bench-rank-broken-data.json', raw)}>現在の保存データを書き出す</Button>
-          <ImportButton label="バックアップから復元" currentCount={0} onImport={onImport} />
+          <ImportButton label="バックアップから復元" onImport={onImport} />
           <Button variant="danger" onClick={() => setConfirming(true)}>データを削除してやり直す</Button>
         </div>
       </Panel>

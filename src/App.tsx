@@ -2,14 +2,16 @@ import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { CelebrationOverlay } from './components/CelebrationOverlay'
 import { Modal } from './components/Modal'
-import { cx } from './components/ui'
+import { KindToggle, cx, type RecordKind } from './components/ui'
 import { WeightForm } from './components/WeightForm'
+import { WorkoutForm } from './components/WorkoutForm'
 import { RANKS } from './domain/ranks'
 import {
   addRecord, celebrationForAdd, computeStats, deleteRecord, historyRows, updateRecord, type Celebration,
 } from './domain/records'
 import type { AppData, Settings as SettingsData } from './domain/storage'
 import { formatDelta, formatWeight } from './domain/units'
+import { addWorkout, deleteWorkout, totalsOf, updateWorkout, type SetEntry } from './domain/workouts'
 import { CorruptData } from './screens/CorruptData'
 import { History } from './screens/History'
 import { Home } from './screens/Home'
@@ -50,7 +52,9 @@ function savedMessage(data: AppData, id: string, title: string): Omit<Toast, 'id
 export default function App() {
   const { data, latest, commit, clear, saveFailed, corrupt } = useAppData()
   const [tab, setTab] = useState<Tab>(tabFromHash)
-  const [recording, setRecording] = useState(false)
+  /** 記録の入力画面。閉じているときは null */
+  const [recording, setRecording] = useState<RecordKind | null>(null)
+  const [historyView, setHistoryView] = useState<RecordKind>('max')
   const [celebration, setCelebration] = useState<Celebration>(null)
   const [toast, setToast] = useState<Toast | null>(null)
 
@@ -92,7 +96,7 @@ export default function App() {
     setCelebration(null)
     requestPersistence()
     goHome()
-    notify(`バックアップから復元しました(記録${imported.records.length}件)`)
+    notify(`バックアップから復元しました(MAX記録${imported.records.length}件・練習記録${imported.workouts.length}件)`)
   }
 
   const handleAdd = (value: { date: string; weightKg: number }) => {
@@ -100,9 +104,17 @@ export default function App() {
     const { records, added } = addRecord(base.records, value)
     const next = { ...base, records }
     commit(next)
-    setRecording(false)
+    setRecording(null)
     setCelebration(celebrationForAdd(base.records, records, added.id))
     notify(savedMessage(next, added.id, '保存しました'))
+  }
+
+  // 練習記録はランクに関係しないので、演出は出さない
+  const handleAddWorkout = (value: { date: string; entries: SetEntry[] }) => {
+    const base = latest.current!
+    commit({ ...base, workouts: addWorkout(base.workouts, value) })
+    setRecording(null)
+    notify({ title: `練習記録を保存しました(合計${totalsOf(value.entries).sets}セット)`, detail: 'ランクは変わりません。履歴の「練習記録」で確認できます' })
   }
 
   const handleSettings = (patch: Partial<SettingsData>, message?: string) => {
@@ -130,12 +142,24 @@ export default function App() {
     screen = (
       <>
         <main className="mx-auto max-w-5xl px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
-          {tab === 'home' && <Home data={data} onRecord={() => setRecording(true)} />}
+          {tab === 'home' && <Home data={data} onRecord={() => setRecording('max')} />}
           {tab === 'ranks' && <Ranks data={data} />}
           {tab === 'history' && (
             <History
               data={data}
-              onRecord={() => setRecording(true)}
+              view={historyView}
+              onViewChange={setHistoryView}
+              onRecord={() => setRecording(historyView)}
+              onUpdateWorkout={(id, value) => {
+                const base = latest.current!
+                commit({ ...base, workouts: updateWorkout(base.workouts, id, value) })
+                notify('練習記録を修正しました')
+              }}
+              onDeleteWorkout={(id) => {
+                const base = latest.current!
+                commit({ ...base, workouts: deleteWorkout(base.workouts, id) })
+                notify('練習記録を削除しました')
+              }}
               onUpdate={(id, value) => {
                 const base = latest.current!
                 const next = { ...base, records: updateRecord(base.records, id, value) }
@@ -176,7 +200,11 @@ export default function App() {
                   {t.label}
                 </a>
               ) : (
-                <button key="record" type="button" className="nav-record" onClick={() => setRecording(true)}>
+                <button
+                  key="record" type="button" className="nav-record"
+                  // 練習記録の履歴を見ているときは、練習の入力から開く
+                  onClick={() => setRecording(tab === 'history' ? historyView : 'max')}
+                >
                   <span aria-hidden>＋</span>記録
                 </button>
               ),
@@ -185,14 +213,21 @@ export default function App() {
         </nav>
 
         {recording && (
-          <Modal title="MAX重量を記録" onClose={() => setRecording(false)}>
-            <WeightForm
-              unit={data.settings.unit}
-              sound={data.settings.sound}
-              startKg={computeStats(data.records).current?.weightKg}
-              submitLabel="保存してランク判定"
-              onSubmit={handleAdd}
-            />
+          <Modal title="記録する" onClose={() => setRecording(null)}>
+            <div className="mb-4">
+              <KindToggle value={recording} onChange={setRecording} />
+            </div>
+            {recording === 'max' ? (
+              <WeightForm
+                unit={data.settings.unit}
+                sound={data.settings.sound}
+                startKg={computeStats(data.records).current?.weightKg}
+                submitLabel="保存してランク判定"
+                onSubmit={handleAdd}
+              />
+            ) : (
+              <WorkoutForm unit={data.settings.unit} submitLabel="練習記録を保存" onSubmit={handleAddWorkout} />
+            )}
           </Modal>
         )}
       </>

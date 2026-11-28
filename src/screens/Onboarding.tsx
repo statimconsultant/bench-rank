@@ -38,7 +38,7 @@ export function Onboarding({ onStart, onImport }: { onStart: (data: AppData) => 
       </Panel>
 
       <Panel title="以前の記録がある場合">
-        <ImportButton label="バックアップから復元" currentCount={0} onImport={onImport} />
+        <ImportButton label="バックアップから復元" onImport={onImport} />
       </Panel>
 
       <div className="space-y-3">

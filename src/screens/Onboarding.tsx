@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { ImportButton } from '../components/Backup'
-import { RankEmblem } from '../components/RankEmblem'
-import { BackupNote, Disclaimer, MigrationNote, Panel, ThresholdNote, UnitToggle } from '../components/ui'
+import { MysteryEmblem } from '../components/MysteryEmblem'
+import { Disclaimer, Panel, StorageNote, ThresholdNote, UnitToggle } from '../components/ui'
 import { WeightForm } from '../components/WeightForm'
-import { RANKS } from '../domain/ranks'
 import { addRecord } from '../domain/records'
 import { emptyData, type AppData } from '../domain/storage'
 import type { Unit } from '../domain/units'
@@ -13,7 +12,7 @@ export function Onboarding({ onStart, onImport }: { onStart: (data: AppData) => 
   return (
     <main className="mx-auto max-w-md space-y-5 px-4 pb-10 pt-[max(2rem,env(safe-area-inset-top))]">
       <header className="text-center">
-        <RankEmblem rank={RANKS[RANKS.length - 1]} size={170} glow className="mx-auto" />
+        <MysteryEmblem size={170} className="mx-auto" />
         <h1 className="rank-name text-3xl text-amber-100">BENCH RANK</h1>
         <p className="mt-2 text-sm text-slate-300">ベンチプレスのMAX重量で、いまのランクを確かめよう。</p>
       </header>
@@ -34,7 +33,7 @@ export function Onboarding({ onStart, onImport }: { onStart: (data: AppData) => 
             onStart(data)
           }}
         />
-        <p className="mt-3 text-xs text-slate-400">実際に挙げた重量を入力してください(回数からの推定はしません)。</p>
+        <p className="note mt-3">実際に挙げた重量を入力してください(回数からの推定はしません)。</p>
       </Panel>
 
       <Panel title="以前の記録がある場合">
@@ -42,8 +41,7 @@ export function Onboarding({ onStart, onImport }: { onStart: (data: AppData) => 
       </Panel>
 
       <div className="space-y-3">
-        <BackupNote />
-        <MigrationNote />
+        <StorageNote />
         <ThresholdNote />
         <Disclaimer />
       </div>

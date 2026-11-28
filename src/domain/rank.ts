@@ -22,6 +22,10 @@ export function starsOf(weightKg: number): number {
   return Math.floor((weightKg - base + EPSILON) / STAR_STEP_KG)
 }
 
+/** 星の表示。多くても崩れないように、6個以上は「★×12」の形にする */
+export const starsLabel = (count: number): string =>
+  count <= 0 ? '' : count <= 5 ? '★'.repeat(count) : `★×${count}`
+
 export interface Progress {
   /** 次の目標の種類 */
   kind: 'rank' | 'star'

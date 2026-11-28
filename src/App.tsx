@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { CelebrationOverlay } from './components/CelebrationOverlay'
+import { CertificationOverlay } from './components/CertificationOverlay'
 import { Modal } from './components/Modal'
 import { KindToggle, cx, type RecordKind } from './components/ui'
 import { WeightForm } from './components/WeightForm'
 import { WorkoutForm } from './components/WorkoutForm'
 import { RANKS } from './domain/ranks'
 import {
-  addRecord, celebrationForAdd, computeStats, deleteRecord, historyRows, updateRecord, type Celebration,
+  addRecord, celebrationForAdd, certificationOf, computeStats, deleteRecord, historyRows, updateRecord,
+  type Celebration, type Certification,
 } from './domain/records'
 import type { AppData, Settings as SettingsData } from './domain/storage'
 import { formatDelta, formatWeight } from './domain/units'
@@ -56,7 +58,9 @@ export default function App() {
   const [recording, setRecording] = useState<RecordKind | null>(null)
   const [historyView, setHistoryView] = useState<RecordKind>('max')
   const [celebration, setCelebration] = useState<Celebration>(null)
+  const [certification, setCertification] = useState<Certification | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
+  const overlayOpen = celebration !== null || certification !== null
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())
@@ -72,16 +76,17 @@ export default function App() {
 
   // 演出中は通知の表示時間を進めない
   useEffect(() => {
-    if (!toast || celebration) return
+    if (!toast || overlayOpen) return
     const timer = window.setTimeout(() => setToast(null), 7000)
     return () => window.clearTimeout(timer)
-  }, [toast, celebration])
+  }, [toast, overlayOpen])
 
   const notify = useCallback((message: Omit<Toast, 'id'> | string) => {
     setToast({ id: Date.now(), ...(typeof message === 'string' ? { title: message } : message) })
   }, [])
 
   const closeCelebration = useCallback(() => setCelebration(null), [])
+  const closeCertification = useCallback(() => setCertification(null), [])
 
   const goHome = () => {
     window.location.hash = 'home'
@@ -94,6 +99,7 @@ export default function App() {
   const handleImport = (imported: AppData) => {
     commit(imported) // インポートでは演出を出さない
     setCelebration(null)
+    setCertification(null)
     requestPersistence()
     goHome()
     notify(`バックアップから復元しました(MAX記録${imported.records.length}件・練習記録${imported.workouts.length}件)`)
@@ -131,13 +137,16 @@ export default function App() {
       <Onboarding
         onImport={handleImport}
         onStart={(next) => {
-          commit(next)
+          commit(next) // 演出の途中で閉じても記録が残るように、先に保存する
+          setCertification(certificationOf(next.records))
           requestPersistence()
           goHome()
-          notify('登録しました')
         }}
       />
     )
+  } else if (certification) {
+    // 発表の前にホーム画面の紋章が透けて見えないように、認定中は背後に何も描かない
+    screen = null
   } else {
     screen = (
       <>
@@ -245,9 +254,12 @@ export default function App() {
       {celebration && data && (
         <CelebrationOverlay celebration={celebration} unit={data.settings.unit} sound={data.settings.sound} onClose={closeCelebration} />
       )}
+      {certification && data && (
+        <CertificationOverlay certification={certification} unit={data.settings.unit} sound={data.settings.sound} onClose={closeCertification} />
+      )}
       <div className="toast-area" role="status" aria-live="polite">
         <AnimatePresence>
-          {toast && !celebration && (
+          {toast && !overlayOpen && (
             <motion.button
               key={toast.id}
               type="button"

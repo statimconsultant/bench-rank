@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { MysteryEmblem } from '../components/MysteryEmblem'
 import { RankEmblem } from '../components/RankEmblem'
-import { BackupNote, Button, Disclaimer, Panel, ProgressBar, Stars } from '../components/ui'
+import { ShareDialog } from '../components/ShareDialog'
+import { Button, Disclaimer, Panel, ProgressBar, Stars, StorageNote } from '../components/ui'
 import { formatDate } from '../domain/date'
 import { progressOf, reaches, rankOf } from '../domain/rank'
 import { RANKS } from '../domain/ranks'
@@ -23,12 +26,13 @@ const Unit = ({ children }: { children: string }) => <span className="ml-1 text-
 export function Home({ data, onRecord }: { data: AppData; onRecord: () => void }) {
   const { unit, goalKg, bodyWeightKg } = data.settings
   const stats = computeStats(data.records)
+  const [sharing, setSharing] = useState(false)
 
   if (!stats.current || !stats.best) {
     return (
       <div className="mx-auto max-w-md space-y-5">
         <Panel className="text-center">
-          <RankEmblem rank={RANKS[0]} size={160} locked className="mx-auto" />
+          <MysteryEmblem size={160} className="mx-auto" />
           <p className="mt-3 text-lg font-bold text-amber-100">記録がありません</p>
           <p className="mt-1 text-sm text-slate-400">MAX重量を登録するとランクが表示されます。</p>
           <Button variant="primary" className="mt-4 w-full" onClick={onRecord}>記録する</Button>
@@ -55,7 +59,7 @@ export function Home({ data, onRecord }: { data: AppData; onRecord: () => void }
         <p className="text-xs font-bold tracking-[0.3em] text-slate-400">CURRENT RANK</p>
         <motion.div key={rank.index} initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
           <div className="emblem-float">
-            <RankEmblem rank={rank} size="min(72vw, 290px)" glow className="mx-auto" />
+            <RankEmblem rank={rank} size="min(72vw, 290px)" className="mx-auto" />
           </div>
           <h1 className="rank-name text-[clamp(1.9rem,9vw,2.75rem)] leading-tight" style={{ color: colors.light }}>
             {rank.name}
@@ -91,6 +95,7 @@ export function Home({ data, onRecord }: { data: AppData; onRecord: () => void }
         </div>
 
         <Button variant="primary" className="mt-5 w-full" onClick={onRecord}>MAX重量を記録する</Button>
+        <Button className="mt-3 w-full" onClick={() => setSharing(true)}>シェア用画像を作る</Button>
       </section>
 
       <div className="space-y-4">
@@ -122,11 +127,19 @@ export function Home({ data, onRecord }: { data: AppData; onRecord: () => void }
           )}
         </dl>
         <Panel>
-          <BackupNote />
+          <StorageNote />
           <a href="#settings" className="mt-2 inline-block py-1 text-xs font-bold text-amber-200 underline">バックアップする</a>
         </Panel>
         <Disclaimer />
       </div>
+
+      {sharing && (
+        <ShareDialog
+          source={{ rankIndex: rank.index, weightKg: current.weightKg, stars: stats.currentStars }}
+          unit={unit}
+          onClose={() => setSharing(false)}
+        />
+      )}
     </div>
   )
 }

@@ -103,6 +103,21 @@ export const updateRecord = (
 export const deleteRecord = (records: readonly LiftRecord[], id: string): LiftRecord[] =>
   records.filter((r) => r.id !== id)
 
+export interface Certification {
+  rankIndex: number
+  weightKg: number
+  stars: number
+}
+
+/**
+ * 初回登録で発表する内容。昇格ではないので celebrationForAdd とは別に扱う。
+ * 呼ぶのは初回画面で判定したときだけ(復元・インポートでは呼ばない)。
+ */
+export function certificationOf(records: readonly LiftRecord[]): Certification | null {
+  const { current, currentRankIndex, currentStars } = computeStats(records)
+  return current ? { rankIndex: currentRankIndex!, weightKg: current.weightKg, stars: currentStars } : null
+}
+
 export type Celebration =
   | { kind: 'first' | 'elite' | 'again'; rankIndex: number; weightKg: number; stars: number }
   | null

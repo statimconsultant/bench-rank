@@ -33,6 +33,7 @@ export function WeightField({ label, value, unit, startValue, error, onChange }:
           type="text"
           inputMode="decimal"
           autoComplete="off"
+          placeholder="重量を入力"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={error !== null}

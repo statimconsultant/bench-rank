@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ExportButtons, ImportButton } from '../components/Backup'
 import { ConfirmDialog } from '../components/Modal'
-import { BackupNote, Button, Disclaimer, MigrationNote, Panel, ThresholdNote, UnitToggle, cx } from '../components/ui'
+import { Button, Disclaimer, Panel, StorageNote, ThresholdNote, UnitToggle, cx } from '../components/ui'
 import { WeightForm } from '../components/WeightForm'
 import { parsePositiveNumber } from '../domain/input'
 import { computeStats } from '../domain/records'
@@ -9,7 +9,9 @@ import type { AppData, Settings as SettingsData } from '../domain/storage'
 import { formatWeight, toKg, type Unit } from '../domain/units'
 import { unlockAudio } from '../sound'
 
-function OptionalWeight({ label, hint, kg, unit, onSave }: {
+function OptionalWeight({ label, hint, kg, unit, onSave, emptyText }: {
+  /** 空欄に薄く表示する案内 */
+  emptyText: string
   label: string
   hint: string
   kg: number | null
@@ -36,7 +38,7 @@ function OptionalWeight({ label, hint, kg, unit, onSave }: {
       <div className="flex gap-2">
         <input
           id={id} type="text" inputMode="decimal" autoComplete="off" className="input min-w-0 flex-1"
-          value={text} placeholder="未設定"
+          value={text} placeholder={emptyText}
           onChange={(e) => {
             setText(e.target.value)
             setError(null)
@@ -100,12 +102,12 @@ export function Settings({ data, onAddRecord, onSettings, onImport, onDeleteAll,
           <Panel title="プロフィール">
             <div className="space-y-5">
               <OptionalWeight
-                key={`goal-${unit}`} label="目標重量" kg={goalKg} unit={unit}
+                key={`goal-${unit}`} label="目標重量" kg={goalKg} unit={unit} emptyText="重量を入力"
                 hint="ホーム画面と推移グラフに表示します。"
                 onSave={(kg) => onSettings({ goalKg: kg }, kg === null ? '目標重量を解除しました' : '目標重量を保存しました')}
               />
               <OptionalWeight
-                key={`body-${unit}`} label="体重" kg={bodyWeightKg} unit={unit}
+                key={`body-${unit}`} label="体重" kg={bodyWeightKg} unit={unit} emptyText="未設定"
                 hint="任意。体重比の参考表示にだけ使います。ランクはベンチプレスの重量だけで決まります。"
                 onSave={(kg) => onSettings({ bodyWeightKg: kg }, kg === null ? '体重を削除しました' : '体重を保存しました')}
               />
@@ -137,10 +139,9 @@ export function Settings({ data, onAddRecord, onSettings, onImport, onDeleteAll,
         <div className="space-y-4">
           <Panel title="バックアップ">
             <div className="space-y-3">
-              <BackupNote />
+              <StorageNote />
               <ExportButtons data={data} onMessage={onMessage} />
               <ImportButton label="インポート(ファイルから復元)" current={data} onImport={onImport} />
-              <MigrationNote />
             </div>
           </Panel>
 

@@ -7,7 +7,7 @@ import { playFanfare } from '../sound'
 import { RankEmblem } from './RankEmblem'
 import { Stars } from './ui'
 
-function Particles({ count, colors }: { count: number; colors: string[] }) {
+export function Particles({ count, colors }: { count: number; colors: string[] }) {
   const particles = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
@@ -154,7 +154,7 @@ export function CelebrationOverlay({ celebration, unit, sound, onClose }: Props)
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
           transition={reduced ? { duration: 0.4 } : { type: 'spring', stiffness: 130, damping: 13, delay: short ? 0 : 0.35 }}
         >
-          <RankEmblem rank={rank} size={short ? 170 : elite ? 'min(88vw, 52dvh, 380px)' : 'min(76vw, 46dvh, 300px)'} glow />
+          <RankEmblem rank={rank} size={short ? 170 : elite ? 'min(88vw, 52dvh, 380px)' : 'min(76vw, 46dvh, 300px)'} />
         </motion.div>
 
         <motion.h2 className="rank-name relative text-3xl sm:text-5xl" style={{ color: light }} {...appear(1.15)}>

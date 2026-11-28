@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* 暗い背景で読めるように、小さい文字は一段大きく、灰色は一段明るくする */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --color-slate-400: #b3bed3;
+  --color-slate-500: #97a3ba;
+}
+
 :root {
   color-scheme: dark;
 }
@@ -21,6 +29,27 @@ body {
 }
 
 @layer components {
+  .note {
+    @apply text-sm leading-relaxed text-slate-300;
+  }
+  .details summary {
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-bold text-amber-200 underline;
+    list-style: none;
+  }
+  .details summary::-webkit-details-marker {
+    display: none;
+  }
+  .details summary::after {
+    content: "▾";
+  }
+  .details[open] summary::after {
+    content: "▴";
+  }
+  /* 空欄の案内は、入力した数字と見分けられるように薄く小さめにする */
+  .input::placeholder {
+    @apply text-sm font-normal text-slate-500 min-[360px]:text-base;
+  }
+
   .rank-name {
     font-family: Cinzel, Georgia, serif;
     font-weight: 700;
@@ -106,13 +135,13 @@ body {
     border-color: #fb7185;
   }
   .step-btn {
-    @apply flex min-h-14 w-16 shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl text-2xl font-bold leading-none text-amber-100 select-none;
+    @apply flex min-h-14 w-14 shrink-0 min-[360px]:w-16 cursor-pointer flex-col items-center justify-center rounded-xl text-2xl font-bold leading-none text-amber-100 select-none;
     border: 1px solid #46537f;
     background: #17203e;
     touch-action: manipulation;
   }
   .step-btn small {
-    @apply mt-1 text-[10px] text-slate-400;
+    @apply mt-1 text-xs text-slate-300;
   }
   .step-btn:active {
     background: #263260;
@@ -160,7 +189,7 @@ body {
     box-shadow: 0 0 22px color-mix(in srgb, var(--tier-gem) 55%, transparent);
   }
   .badge {
-    @apply rounded-full px-2 py-0.5 text-[11px] font-bold;
+    @apply rounded-full px-2 py-0.5 text-xs font-bold;
   }
   .badge-current {
     @apply bg-amber-300 text-slate-950;
@@ -179,13 +208,13 @@ body {
     background: rgb(7 10 21 / 0.96);
   }
   .nav-item {
-    @apply flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] text-slate-400;
+    @apply flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-slate-300;
   }
   .nav-item-active {
     @apply font-bold text-amber-200;
   }
   .nav-record {
-    @apply mx-auto -mt-6 flex size-16 cursor-pointer flex-col items-center justify-center rounded-full text-[11px] font-black;
+    @apply mx-auto -mt-6 flex size-16 cursor-pointer flex-col items-center justify-center rounded-full text-xs font-black;
     color: #1a1200;
     background: linear-gradient(180deg, #ffe9a6, #dfa833);
     border: 4px solid #070a15;

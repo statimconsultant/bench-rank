@@ -74,14 +74,14 @@ export default function WeightChart({ rows, goalKg, unit }: { rows: HistoryRow[]
           <CartesianGrid stroke="#28314f" vertical={false} />
           <XAxis
             dataKey="t" type="number" domain={xDomain} ticks={xTicks} tickFormatter={tickLabel}
-            stroke="#3a4568" tick={{ fill: '#98a2bd', fontSize: 11 }} tickLine={false} padding={{ left: 8, right: 8 }}
+            stroke="#3a4568" tick={{ fill: '#b3bed3', fontSize: 12 }} tickLine={false} padding={{ left: 8, right: 8 }}
           />
-          <YAxis domain={[yMin, yMax]} ticks={yTicks} interval={0} width={40} tick={{ fill: '#98a2bd', fontSize: 11 }} axisLine={false} tickLine={false} />
+          <YAxis domain={[yMin, yMax]} ticks={yTicks} interval={0} width={42} tick={{ fill: '#b3bed3', fontSize: 12 }} axisLine={false} tickLine={false} />
           <Tooltip content={<ChartTooltip unit={unit} />} cursor={{ stroke: '#58648c', strokeWidth: 1 }} />
           {goal !== null && (
             <ReferenceLine
               y={goal} stroke={GOAL} strokeDasharray="6 4" strokeWidth={2}
-              label={{ value: `目標 ${formatWeight(goalKg!, unit)}${unit}`, position: 'insideBottomLeft', fill: '#e8ecf7', fontSize: 11 }}
+              label={{ value: `目標 ${formatWeight(goalKg!, unit)}${unit}`, position: 'insideBottomLeft', fill: '#e8ecf7', fontSize: 12 }}
             />
           )}
           <Line

@@ -1,0 +1,279 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: #05070f;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  color: #e8ecf7;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -5%, #18244d 0%, transparent 70%),
+    radial-gradient(ellipse 70% 40% at 100% 100%, #101a3a 0%, transparent 70%),
+    #05070f;
+  background-attachment: fixed;
+}
+
+@layer components {
+  .rank-name {
+    font-family: Cinzel, Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 24px rgb(0 0 0 / 0.8), 0 2px 2px rgb(0 0 0 / 0.9);
+    overflow-wrap: anywhere;
+  }
+  .screen-title {
+    @apply text-xl font-bold tracking-wide text-amber-100;
+  }
+
+  .panel {
+    @apply rounded-2xl p-4;
+    border: 1px solid #2a3356;
+    background: linear-gradient(165deg, #121a33 0%, #0b1022 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 30px rgb(0 0 0 / 0.4);
+  }
+  .panel-title {
+    @apply mb-3 border-b pb-2 text-sm font-bold tracking-widest text-amber-200;
+    border-color: #2a3356;
+  }
+
+  .hero {
+    @apply relative overflow-hidden rounded-3xl px-4 pb-5 pt-5 text-center;
+    border: 1px solid color-mix(in srgb, var(--tier) 65%, transparent);
+    background:
+      radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--tier) 30%, transparent), transparent 55%),
+      linear-gradient(180deg, #111830, #080c1a);
+    box-shadow:
+      0 0 36px color-mix(in srgb, var(--tier) 25%, transparent),
+      inset 0 0 0 4px #080c1a,
+      inset 0 0 0 5px color-mix(in srgb, var(--tier-light) 28%, transparent);
+  }
+  .emblem-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .stat {
+    @apply min-w-0 rounded-2xl p-3;
+    border: 1px solid #2a3356;
+    background: linear-gradient(165deg, #121a33, #0b1022);
+    overflow-wrap: anywhere;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-4 py-2 text-sm font-bold transition;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-small {
+    @apply min-h-10 px-4 py-1 text-xs;
+  }
+  .btn-primary {
+    color: #1a1200;
+    background: linear-gradient(180deg, #ffe9a6, #e2ad3a);
+    box-shadow: 0 0 18px rgb(226 173 58 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  }
+  .btn-ghost {
+    @apply text-slate-100;
+    border: 1px solid #46537f;
+    background: rgb(23 32 62 / 0.75);
+  }
+  .btn-danger {
+    @apply text-white;
+    border: 1px solid #fb7185;
+    background: linear-gradient(180deg, #b4233f, #7f1530);
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm text-slate-300;
+  }
+  .input {
+    @apply min-h-12 rounded-xl px-3 text-base text-white;
+    border: 1px solid #46537f;
+    background: #060a17;
+  }
+  .input[aria-invalid="true"] {
+    border-color: #fb7185;
+  }
+  .step-btn {
+    @apply flex min-h-14 w-16 shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl text-2xl font-bold leading-none text-amber-100 select-none;
+    border: 1px solid #46537f;
+    background: #17203e;
+    touch-action: manipulation;
+  }
+  .step-btn small {
+    @apply mt-1 text-[10px] text-slate-400;
+  }
+  .step-btn:active {
+    background: #263260;
+  }
+
+  .switch {
+    @apply min-h-11 min-w-20 cursor-pointer rounded-full px-4 text-sm font-bold text-slate-300;
+    border: 1px solid #46537f;
+    background: #0a0f1f;
+  }
+  .switch-on {
+    color: #1a1200;
+    border-color: #ffe9a6;
+    background: #e8b945;
+  }
+
+  .progress-track {
+    @apply h-4 overflow-hidden rounded-full p-0.5;
+    border: 1px solid #3a4568;
+    background: #050813;
+  }
+  .progress-fill {
+    @apply h-full rounded-full;
+    background: linear-gradient(90deg, var(--tier, #e2ad3a), var(--tier-light, #ffe9a6));
+    box-shadow: 0 0 12px var(--tier-gem, #e2ad3a);
+  }
+
+  .stars {
+    color: #ffd966;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 10px rgb(255 205 70 / 0.8);
+  }
+
+  .rank-card {
+    @apply flex scroll-my-24 items-center gap-3 rounded-2xl p-3;
+    border: 1px solid color-mix(in srgb, var(--tier) 45%, #1c2441);
+    background: linear-gradient(110deg, color-mix(in srgb, var(--tier) 18%, #0b1022), #0b1022 65%);
+  }
+  .rank-card-locked {
+    border-color: #222a45;
+    background: #090d1a;
+  }
+  .rank-card-current {
+    border: 2px solid var(--tier-gem);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--tier-gem) 55%, transparent);
+  }
+  .badge {
+    @apply rounded-full px-2 py-0.5 text-[11px] font-bold;
+  }
+  .badge-current {
+    @apply bg-amber-300 text-slate-950;
+  }
+  .badge-reached {
+    @apply border border-emerald-400/60 text-emerald-300;
+  }
+  .badge-locked {
+    @apply border border-slate-600 text-slate-400;
+  }
+
+  .bottom-nav {
+    @apply fixed inset-x-0 bottom-0 z-20 px-2 pt-1;
+    padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+    border-top: 1px solid #2a3356;
+    background: rgb(7 10 21 / 0.96);
+  }
+  .nav-item {
+    @apply flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] text-slate-400;
+  }
+  .nav-item-active {
+    @apply font-bold text-amber-200;
+  }
+  .nav-record {
+    @apply mx-auto -mt-6 flex size-16 cursor-pointer flex-col items-center justify-center rounded-full text-[11px] font-black;
+    color: #1a1200;
+    background: linear-gradient(180deg, #ffe9a6, #dfa833);
+    border: 4px solid #070a15;
+    box-shadow: 0 0 20px rgb(226 173 58 / 0.5);
+  }
+  .nav-record span {
+    @apply text-2xl leading-6;
+  }
+
+  .toast-area {
+    @apply pointer-events-none fixed inset-x-0 z-30 flex justify-center px-4;
+    bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
+  .toast {
+    @apply pointer-events-auto w-full max-w-md cursor-pointer rounded-xl px-4 py-3 text-left text-sm;
+    border: 1px solid #c99d3b;
+    background: rgb(12 17 36 / 0.97);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.6);
+  }
+
+  .modal {
+    @apply m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-inherit;
+  }
+  .modal[open] {
+    @apply flex items-end justify-center sm:items-center;
+  }
+  .modal::backdrop {
+    background: rgb(1 2 8 / 0.78);
+  }
+  .modal-body {
+    @apply max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl p-5 sm:rounded-3xl;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    border: 1px solid #5b6798;
+    background: linear-gradient(170deg, #152041, #090e1e);
+  }
+
+  .celebration {
+    @apply m-0 h-dvh max-h-none w-full max-w-none cursor-pointer overflow-hidden border-0 bg-transparent p-0 text-white;
+  }
+  .celebration::backdrop {
+    background: transparent;
+  }
+  .rank-up-title {
+    @apply relative text-4xl font-black sm:text-6xl;
+    font-family: Cinzel, Georgia, serif;
+    letter-spacing: 0.08em;
+    color: #fff;
+    text-shadow: 0 0 18px #ffd76a, 0 0 42px #d89a1e;
+  }
+  .rank-up-elite {
+    @apply text-5xl sm:text-7xl;
+    color: transparent;
+    background: linear-gradient(100deg, #fff 10%, #ffd76a 35%, #fff 50%, #ffb83d 70%, #fff 90%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 16px #ffbf35);
+    animation: shine 2.2s linear infinite;
+  }
+  .rays {
+    @apply pointer-events-none absolute aspect-square w-[180vmax];
+    left: calc(50% - 90vmax);
+    top: calc(42% - 90vmax);
+    background: repeating-conic-gradient(from 0deg, var(--ray) 0deg 4deg, transparent 4deg 18deg);
+    mask-image: radial-gradient(circle, #000 0%, rgb(0 0 0 / 0.35) 20%, transparent 45%);
+  }
+  .shockwave {
+    @apply pointer-events-none absolute size-48 rounded-full border-4;
+    left: calc(50% - 6rem);
+    top: calc(45% - 6rem);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 2px;
+}
+
+@keyframes float {
+  50% { transform: translateY(-7px); }
+}
+@keyframes shine {
+  to { background-position: -220% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblem-float,
+  .rank-up-elite {
+    animation: none;
+  }
+  .btn {
+    transition: none;
+  }
+}
